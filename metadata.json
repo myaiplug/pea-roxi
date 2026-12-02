@@ -1,0 +1,6 @@
+{
+  "name": "Pieces Proxy Punch [PRO]",
+  "description": "Multi-threaded proxy scraper, tester, and manager with real-time quality ranking and protocol support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

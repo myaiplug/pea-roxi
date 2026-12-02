@@ -1,0 +1,81 @@
+--- app/src/main/java/com/example/ui/viewmodel/ProxyViewModel.kt
++++ app/src/main/java/com/example/ui/viewmodel/ProxyViewModel.kt
+@@ -14,6 +14,10 @@
+ import android.content.Context
+ import android.content.Intent
+ import android.net.Uri
++import android.app.NotificationChannel
++import android.app.NotificationManager
++import android.os.Build
++import androidx.core.app.NotificationCompat
+ import android.widget.Toast
+ import androidx.core.content.FileProvider
+ import androidx.lifecycle.AndroidViewModel
+@@ -104,6 +108,7 @@
+     val trafficLogs = MutableStateFlow<List<String>>(emptyList())
+     val trafficTargetUrl = MutableStateFlow("https://whatismyipaddress.com/")
+     val trafficTimeoutSeconds = MutableStateFlow(5)
++    val trafficSuccessRateThreshold = MutableStateFlow(50) // User defined threshold %
+     private var trafficJob: Job? = null
+ 
+     // UI Filtering parameters
+@@ -372,6 +377,9 @@
+             val target = trafficTargetUrl.value
+             val delaySeconds = trafficTimeoutSeconds.value
+ 
++            var successCount = 0
++            var failCount = 0
++            var notificationSent = false
++
+             addTrafficLog("Starting sequence: ${workers.size} proxies, ${delaySeconds}s interval.")
+ 
+             for (proxy in workers) {
+@@ -398,10 +406,24 @@
+                     val code = response.code
+                     response.close()
+                     addTrafficLog("SUCCESS: HTTP $code from ${proxy.ip}")
++                    successCount++
+                 } catch (e: Exception) {
+                     addTrafficLog("FAILED: ${proxy.ip} - ${e.localizedMessage}")
++                    failCount++
+                 }
+ 
++                val totalAttempted = successCount + failCount
++                val successRate = (successCount.toFloat() / totalAttempted * 100).toInt()
++                
++                // Check threshold after at least 5 attempts
++                if (totalAttempted >= 5 && successRate < trafficSuccessRateThreshold.value && !notificationSent) {
++                    addTrafficLog("ALERT: Success rate dropped to $successRate% (Threshold: ${trafficSuccessRateThreshold.value}%)")
++                    sendNotification("Proxy Group Alert", "Traffic Gen success rate dropped to $successRate%")
++                    notificationSent = true
++                }
++
+                 if (isTrafficRunning.value) {
+                     addTrafficLog("Waiting ${delaySeconds}s before next proxy...")
+                     kotlinx.coroutines.delay(delaySeconds * 1000L)
+@@ -432,6 +454,23 @@
+         trafficLogs.value = currentLogs
+     }
+ 
++    private fun sendNotification(title: String, message: String) {
++        val context = getApplication<Application>()
++        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
++        val channelId = "proxy_alert_channel"
++        
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
++            val channel = NotificationChannel(channelId, "Proxy Alerts", NotificationManager.IMPORTANCE_HIGH)
++            notificationManager.createNotificationChannel(channel)
++        }
++        
++        val notification = NotificationCompat.Builder(context, channelId)
++            .setSmallIcon(android.R.drawable.ic_dialog_alert)
++            .setContentTitle(title)
++            .setContentText(message)
++            .setPriority(NotificationCompat.PRIORITY_HIGH)
++            .build()
++            
++        notificationManager.notify(1, notification)
++    }
++
+     /**
+      * Launch browser to test proxy

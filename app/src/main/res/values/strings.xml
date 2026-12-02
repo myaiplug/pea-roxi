@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Pieces Proxy Punch [PRO]</string>
+    <string name="nav_ai_chat">AI Chat</string>
+    <string name="ai_chat_title">Proxy AI Assistant</string>
+    <string name="ai_chat_subtitle">Powered by Gemini • Live pool &amp; protocol advisor</string>
+    <string name="ai_chat_input_hint">Ask about proxies, SOCKS5, scoring, or your pool…</string>
+    <string name="ai_chat_send">Send message</string>
+    <string name="ai_chat_stop">Stop generation</string>
+    <string name="ai_chat_clear">Clear conversation</string>
+    <string name="ai_chat_retry">Retry</string>
+    <string name="ai_chat_copy">Copy response</string>
+    <string name="ai_chat_context_toggle">Live Pool Context</string>
+    <string name="ai_chat_empty_title">Ask Gemini About Your Proxies</string>
+    <string name="ai_chat_empty_body">Get live analysis of your tested proxies, protocol guidance for HTTP, SOCKS4 &amp; SOCKS5, or tips on quality scoring and whitelist pruning.</string>
+</resources>
